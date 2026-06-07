@@ -48,6 +48,7 @@ def test_train_and_save_creates_artifacts(work_dir):
     assert metrics_path.exists()
     assert metrics["accuracy"] > 0.5
     assert metrics["f1_yes"] >= 0.0
+    assert "decision_threshold" in metrics
 
 
 def test_predict_subscribe_with_trained_model(work_dir, valid_customer_input):
