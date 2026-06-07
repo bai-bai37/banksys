@@ -12,6 +12,9 @@ venv/
 # ML artifacts (regenerate via scripts/train_model.py)
 artifacts/
 
+# Test temp
+.pytest_tmp/
+
 # Test / tooling
 .pytest_cache/
 .coverage

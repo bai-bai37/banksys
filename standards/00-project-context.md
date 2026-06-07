@@ -8,11 +8,11 @@
 ## 1. 项目是什么
 
 - **项目名称**:`banksys`（银行营销数据分析与认购预测 Web 应用）
-- **一句话目标**:基于银行营销数据集,提供可交互的数据探索分析与在线认购预测能力,并通过完整 CI/CD 自动部署。
+- **一句话目标**:基于银行营销数据集,提供可交互的数据探索分析与在线认购预测能力,并在 GitHub 上跑通 CI;**部署仅限本地**(无远程服务器/CD)。
 - **使用者/受益者**:
   - 业务/运营人员:查看营销数据分布与关键指标,辅助决策。
   - 数据/算法同学:离线训练模型并在线验证预测效果。
-  - 课程/演示场景:展示从数据 → 模型 → Web → CI/CD 的工程闭环。
+  - 课程/演示场景:展示从数据 → 模型 → Web → CI 的工程闭环。
 - **核心功能**:
   - **数据分析页**:加载 `data/train.csv`,提供筛选、统计摘要、分布/相关性等交互式可视化与探索。
   - **在线预测页**:加载离线训练产物,用户输入客户特征,输出是否会认购(`subscribe`: yes/no)及置信度/概率。
@@ -20,7 +20,7 @@
   - 来源:项目内 `data/` 目录,银行营销 CSV(公开教学数据)。
   - 规模:`train.csv` 约 2.25 万行(含标签 `subscribe`);`test.csv` 约 0.75 万行(无标签,可用于批量预测演示)。
   - 特征列(21 维):`id, age, job, marital, education, default, housing, loan, contact, month, day_of_week, duration, campaign, pdays, previous, poutcome, emp_var_rate, cons_price_index, cons_conf_index, lending_rate3m, nr_employed`;目标列 `subscribe`(yes/no)。
-  - 敏感性:非敏感教学数据;**原始 CSV 可进 Git**;**模型产物(`.pkl`/`.joblib` 等)与大型中间文件不进 Git**,由离线训练脚本生成并在 CD 部署时随镜像或挂载目录提供。
+  - 敏感性:非敏感教学数据;**原始 CSV 可进 Git**;**模型产物(`.pkl`/`.joblib` 等)与大型中间文件不进 Git**,由本地离线训练脚本生成。
 
 ## 2. 技术栈
 
@@ -31,8 +31,9 @@
 | 数据处理/ML | pandas, scikit-learn(及可视化库如 plotly/matplotlib) | 与银行营销表格数据匹配;训练与推理链路清晰 |
 | 测试 | pytest + pytest-cov | 规范要求;便于单元/集成测试与覆盖率门禁 |
 | 格式/静态检查 | ruff(format + check) | 规范要求;速度快、配置简单 |
-| 打包/运行 | Docker | CD 标准部署方式;环境可复现 |
-| CI/CD | GitHub Actions | 通用、可视化;PR 触发 CI,合并 main 触发 CD |
+| 打包/运行 | Docker(可选,本地) | 环境可复现;CI 验证 `docker build`,本地可按需 `docker run` |
+| CI | GitHub Actions | PR/push 触发 ruff + pytest + 覆盖率 + docker build |
+| CD | **无** | 用户无服务器;不配置 SSH Secrets,不建 `cd.yml` |
 
 ## 3. 目录地图
 
@@ -56,10 +57,9 @@ banksys/
 │   └── model.joblib                # 示例命名,以实际为准
 ├── requirements.txt                # 生产/镜像运行依赖
 ├── requirements-dev.txt            # 本地与 CI 检查依赖(ruff, pytest, pytest-cov 等)
-├── Dockerfile
+├── Dockerfile                      # 本地可选运行;CI 验证构建
 ├── .github/workflows/
-│   ├── ci.yml                      # PR/push: ruff + pytest + cov + docker build
-│   └── cd.yml                      # main: SSH 部署 + 健康检查
+│   └── ci.yml                      # PR/push: ruff + pytest + cov + docker build
 ├── .gitignore
 └── README.md
 ```
@@ -76,28 +76,26 @@ banksys/
 | 覆盖率 | `pytest --cov=src --cov-fail-under=80` |
 | 构建 | CI 中 `docker build` 成功(本地不强制) |
 | 业务/模型指标 | 离线训练:测试集分类指标至少记录 Accuracy 与 F1(正类 `yes`);训练脚本或 CI 门禁可校验指标下限(初版阈值在首次训练后写入 ADR) |
-| 部署健康检查 | 容器启动后 `GET /_stcore/health` 或等价 Streamlit 健康端点返回 200(具体路径以实现为准,部署脚本与 CD 保持一致) |
+| 本地运行验证 | `streamlit run src/app.py --server.port 8004` 可访问两功能页;或 `docker run -p 8004:8501 ...` 等价可用 |
 
 ## 5. 不变约束
 
-- 密钥、密码、私钥、Token **绝不写进代码或文档**,只进 GitHub Secrets / 环境变量。
+- 密钥、密码、私钥、Token **绝不写进代码或文档**。
 - `data/*.csv` 可进 Git;`artifacts/`、`.venv/`、`__pycache__/`、本地大文件缓存**不进 Git**。
 - `main` 分支受保护,日常开发必须走 feature 分支 + PR。
 - CI 红灯不合并;flaky test 必须根治。
-- Streamlit 对外端口:**主机优先 8004**,CD 脚本支持端口区间回退(见 `05-cicd-standards.md`)。
+- **无 CD**:不配置 `SSH_*` Secrets,不创建 `cd.yml`。
+- Streamlit 本地端口:**8004**(`--server.port 8004` 或 Docker `-p 8004:8501`)。
 - 在线预测页**不得**在用户每次点击时重新训练;仅加载离线训练产物推理。
 
 ## 6. 部署/CI 占位符取值
 
-> `guides/` 和 workflow 里的通用占位符,在本项目里的真实值只写这里。
+> 本项目**仅本地部署 + CI**;下表供 Dockerfile / 本地运行 / CI workflow 引用。
 
 | 占位符 | 本项目取值 | 说明 |
 |---|---|---|
-| `<APP>` | `banksys` | 镜像名/容器名 |
-| `<DEPLOY_DIR>` | `/opt/banksys` | 服务器部署目录(可按实际服务器调整) |
-| `<PORT>` | `8004` | 服务主机端口(优先) |
-| `<PORT_MAX>` | `8014` | 端口回退上限(预留 8004–8014) |
+| `<APP>` | `banksys` | 镜像名/容器名(本地 Docker 可选) |
+| `<PORT>` | `8004` | 本地访问端口(主机侧) |
+| `<CONTAINER_PORT>` | `8501` | Streamlit 容器内默认端口 |
 | `<PYVER>` | `3.11` | Python 版本 |
-| `<HEALTHCHECK>` | `/_stcore/health` | Streamlit 健康检查(若实现自定义 `/health` 则同步更新) |
-| `<SSH_USER>` | `<待配置>` | 部署用户,如 `root` 或 `deploy` |
-| `<SSH_HOST>` | `<待配置>` | 服务器公网 IP 或域名 |
+| `<HEALTHCHECK>` | `/_stcore/health` | Streamlit 健康端点(本地 Docker 自检可选) |
