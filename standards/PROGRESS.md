@@ -8,50 +8,35 @@
 
 ## 当前状态 (最后更新: 2026-06-07 · by AI)
 
-- **阶段**:`初始化`(对应六步流程 **第①步** — 建仓完成,等待配置 Secrets)
-- **上一步完成**:人类确认需求文档;本地初始化 git、创建远程仓库并 push main
-- **下一步 (TODO 第一条)**:`人类配置 GitHub Secrets → 确认后继续开 feature 分支`
-- **阻塞项**:`SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER` 待人类配置(CD 依赖)
+- **阶段**:`开发中`(对应流程 **第⑤步前** — 本地自检通过,待 push + PR)
+- **上一步完成**:`feature/1-init-project` 完成工程骨架、双页面 Streamlit、训练/预测、测试(覆盖率 94%)、CI workflow
+- **下一步 (TODO 第一条)**:`push + gh pr create → 等待 CI 与人工 Review/Merge`
+- **阻塞项**:`无`
+- **远程仓库**:https://github.com/bai-bai37/banksys
+- **分支**:`feature/1-init-project`
 
 ---
 
 ## 待办清单 (TODO,按优先级)
 
-### 批次 A · 确认门 ✓
+### 批次 A–C ✓
 
-- [x] **人类确认** `standards/00-project-context.md`
-- [x] **人类确认** `standards/01-requirements.md`
-- [x] **人类确认** 本文件 TODO 优先级与范围
+- [x] 需求确认、建仓、开 `feature/1-init-project`
 
-### 批次 B · 六步流程 ① 建仓 + Secrets(当前)
+### 批次 D · 模块化开发 ✓
 
-- [x] 用 `gh` 创建 GitHub 远程仓库;main 仅保留 `.gitignore` + 占位 README + `standards/` + `data/`
-- [ ] ✋ **人类配置 Secrets**:`SSH_PRIVATE_KEY`、`SSH_HOST`、`SSH_USER`(见下方说明)
-- [ ] 人类确认 Secrets 已配置(`gh secret list`)
+- [x] 工程骨架 + ruff/pytest 配置
+- [x] 数据加载 / 分析 / 模型训练与预测
+- [x] Streamlit 数据分析 + 在线预测页
+- [x] Dockerfile + README + `.github/workflows/ci.yml`(无 CD)
 
-### 批次 C · 六步流程 ② 开 feature 分支
+### 批次 E · CI 闭环(当前)
 
-- [ ] 从 `main` 切 `feature/1-init-project`(或对应 Issue 号)
-- [ ] ✋ 汇报分支名,等待确认
-
-### 批次 D · 六步流程 ③ 模块化开发(建议顺序)
-
-- [ ] 工程骨架:`requirements.txt`、`requirements-dev.txt`、`pyproject.toml`/ruff 配置、`.gitignore`
-- [ ] `src/config.py` + 数据加载模块 + 测试(`tests/test_data.py`)
-- [ ] 离线训练 `scripts/train_model.py` + `src/model/` + 测试
-- [ ] Streamlit 多页面壳 `src/app.py`(分析页 + 预测页占位)
-- [ ] 数据分析页业务逻辑 `src/analysis/` + 测试
-- [ ] 在线预测页推理接入 + 测试
-- [ ] `Dockerfile` + `README.md` 本地运行说明
-- [ ] `.github/workflows/ci.yml` + `cd.yml`
-- [ ] 每完成一模块更新本文件 ✋ 确认门 3
-
-### 批次 E · 六步流程 ④~⑥ CI/CD 闭环
-
-- [ ] 本地自检:`ruff format --check`、`ruff check`、`pytest --cov --cov-fail-under=80`
-- [ ] push + `gh pr create` → CI 全绿(含 `docker build`)
-- [ ] ✋ 等待人类 Review 与 Merge(AI 不自行合并)
-- [ ] CD 部署成功 → 汇报最终端口与健康检查 URL
+- [x] 本地自检:pytest 27 passed, coverage 94%
+- [x] 本地训练:accuracy≈0.88, f1_yes≈0.27(类别不平衡)
+- [ ] push + `gh pr create` → CI 全绿
+- [ ] ✋ 等待人类 Review 与 Merge
+- [ ] 合并后本地验证:`streamlit run src/app.py --server.port 8004`
 
 ---
 
@@ -59,24 +44,21 @@
 
 | 日期 | 决策 | 理由 |
 |---|---|---|
-| 2026-06-07 | Web 框架选 Streamlit,端口 8004 | 用户指定;适合双页面数据分析 + 表单预测 |
-| 2026-06-07 | 原始 CSV 进 Git,模型产物不进 Git | 教学数据非敏感;产物可再生成且体积较大 |
-| 2026-06-07 | 离线训练 + 在线加载推理,不在线训练 | 响应快、部署简单、符合需求描述 |
-| 2026-06-07 | 健康检查采用 Streamlit `/_stcore/health` | Streamlit 默认能力;CD 脚本需与之对齐 |
+| 2026-06-07 | Web 框架选 Streamlit,端口 8004 | 用户指定 |
+| 2026-06-07 | 无 CD,仅本地部署 + CI | 用户无服务器 |
+| 2026-06-07 | RandomForest + OneHotEncoder Pipeline | 表格混合特征,易测易部署 |
+| 2026-06-07 | Windows pytest 用 `.pytest_tmp` 作 basetemp | 避免系统 Temp 目录权限问题 |
 
 ---
 
 ## 已知坑 (GOTCHAS)
 
-- (暂无 — 首次 CI/CD 跑通后补充)
+- `git push` 代理未启动:取消 `HTTP_PROXY`/`HTTPS_PROXY` 直连 GitHub。
+- Windows `tmp_path` 可能 PermissionError:改用项目内 `.pytest_tmp` + `--basetemp=.pytest_tmp`。
 
 ---
 
 ## 里程碑 (DONE)
 
-- [x] 2026-06-07:完成 `00-project-context.md` 初稿
-- [x] 2026-06-07:完成 `01-requirements.md` 用户故事 US-1~US-5
-- [x] 2026-06-07:初始化 `PROGRESS.md` 第一批 TODO
-- [x] 2026-06-07:人类确认需求;完成 git 初始化与 GitHub 远程仓库创建(main bootstrap)
-
-> 反臃肿:里程碑超过 15 条时,把更早内容合并成一行摘要,保持本文件可快速阅读。
+- [x] 2026-06-07:需求文档 + GitHub bootstrap
+- [x] 2026-06-07:feature/1-init-project 全功能初版 + 测试 + CI 配置
