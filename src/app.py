@@ -1,9 +1,16 @@
 """Streamlit entrypoint for banksys."""
 
-import streamlit as st
+import sys
+from pathlib import Path
 
-from src.ui.analysis_page import render_analysis_page
-from src.ui.predict_page import render_predict_page
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+import streamlit as st  # noqa: E402
+
+from src.ui.analysis_page import render_analysis_page  # noqa: E402
+from src.ui.predict_page import render_predict_page  # noqa: E402
 
 st.set_page_config(page_title="banksys", page_icon="🏦", layout="wide")
 st.title("banksys · 银行营销数据分析与认购预测")

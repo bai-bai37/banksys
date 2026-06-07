@@ -24,7 +24,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 # 离线训练(生成 artifacts/model.joblib)
 python scripts/train_model.py
 
-# 启动 Web(端口 8004)
+# 启动 Web(端口 8004;须在项目根目录 banksys/ 下执行)
 streamlit run src/app.py --server.port 8004
 ```
 
