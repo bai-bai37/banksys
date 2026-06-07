@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
 from src.analysis.charts import category_counts, subscribe_rate_by_category
+from src.analysis.correlation import numeric_correlation
 from src.analysis.filters import apply_filters
 from src.analysis.summary import compute_summary, numeric_describe
 from src.config import CATEGORICAL_COLUMNS, NUMERIC_COLUMNS
@@ -34,28 +36,43 @@ def render_analysis_page() -> None:
     col3.metric("认购率 (yes)", f"{summary['subscribe_yes_rate']:.1%}")
 
     st.subheader("筛选")
-    filter_cols = st.columns(3)
+    row1 = st.columns(3)
+    row2 = st.columns(3)
     filters: dict = {}
 
-    with filter_cols[0]:
-        month_values = st.multiselect("月份 (month)", sorted(df["month"].unique()), default=[])
-        if month_values:
-            filters["month"] = month_values
-    with filter_cols[1]:
-        contact_values = st.multiselect(
-            "联系方式 (contact)", sorted(df["contact"].unique()), default=[]
-        )
-        if contact_values:
-            filters["contact"] = contact_values
-    with filter_cols[2]:
-        housing_values = st.multiselect(
-            "住房贷款 (housing)", sorted(df["housing"].unique()), default=[]
-        )
-        if housing_values:
-            filters["housing"] = housing_values
+    filter_fields = [
+        ("month", row1[0]),
+        ("contact", row1[1]),
+        ("housing", row1[2]),
+        ("job", row2[0]),
+        ("marital", row2[1]),
+        ("education", row2[2]),
+    ]
+    for field, container in filter_fields:
+        with container:
+            values = st.multiselect(
+                f"{field}",
+                sorted(df[field].astype(str).unique()),
+                default=[],
+                key=f"filter_{field}",
+            )
+            if values:
+                filters[field] = values
 
     filtered = apply_filters(df, filters)
     st.write(f"筛选后样本: **{len(filtered)}** 行")
+
+    st.subheader("数值字段相关性")
+    corr = numeric_correlation(filtered)
+    fig, ax = plt.subplots(figsize=(8, 6))
+    im = ax.imshow(corr.values, cmap="RdBu_r", vmin=-1, vmax=1)
+    ax.set_xticks(range(len(corr.columns)), corr.columns, rotation=45, ha="right")
+    ax.set_yticks(range(len(corr.index)), corr.index)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    ax.set_title("Pearson Correlation")
+    fig.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
 
     st.subheader("可视化")
     viz_col1, viz_col2 = st.columns(2)

@@ -26,6 +26,7 @@ from src.config import (
     TARGET_COLUMN,
 )
 from src.data.loader import load_train_data
+from src.model.threshold import find_best_threshold
 
 
 class TrainingError(Exception):
@@ -91,11 +92,17 @@ def train_and_save(
 
     pipeline = build_pipeline()
     pipeline.fit(x_train, y_train)
-    predictions = pipeline.predict(x_test)
+    yes_proba = pipeline.predict_proba(x_test)[:, list(pipeline.classes_).index(1)]
+    threshold, _ = find_best_threshold(y_test.to_numpy(), yes_proba)
+    predictions = (yes_proba >= threshold).astype(int)
 
     metrics = {
         "accuracy": float(accuracy_score(y_test, predictions)),
         "f1_yes": float(f1_score(y_test, predictions, pos_label=1)),
+        "f1_yes_default_threshold": float(
+            f1_score(y_test, (yes_proba >= 0.5).astype(int), pos_label=1)
+        ),
+        "decision_threshold": threshold,
         "train_rows": float(len(x_train)),
         "test_rows": float(len(x_test)),
     }

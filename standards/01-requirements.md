@@ -140,6 +140,42 @@
 
 ---
 
+### US-6 模型阈值调优 · 状态: Done
+
+作为 **数据科学开发者**,
+我想要 训练时自动搜索最优决策阈值以提升正类 F1,
+以便 在不平衡数据上获得更实用的预测结果。
+
+验收标准:
+- AC1: Given 训练完成,When 查看 `artifacts/metrics.json`,Then 包含 `decision_threshold` 与 `f1_yes`。
+- AC2: Given 在线/批量预测,When 输出结果,Then 使用保存的阈值而非固定 0.5。
+
+---
+
+### US-7 数据分析增强 · 状态: Done
+
+作为 **业务分析人员**,
+我想要 更多筛选维度与数值相关性热力图,
+以便 更深入理解特征关系。
+
+验收标准:
+- AC1: Given 数据分析页,When 使用 job/marital/education 等筛选,Then 图表与统计联动更新。
+- AC2: Given 数据分析页,When 查看相关性区块,Then 展示数值字段 Pearson 热力图。
+
+---
+
+### US-8 批量 CSV 预测 · 状态: Done
+
+作为 **营销人员**,
+我想要 上传 CSV 批量预测认购结果,
+以便 快速处理 test.csv 等无标签数据。
+
+验收标准:
+- AC1: Given 预测页批量 Tab,When 上传含特征列的 CSV,Then 展示 `predicted_subscribe` 与 `yes_probability`。
+- AC2: Given 批量预测完成,When 点击下载,Then 获得完整结果 CSV。
+
+---
+
 ## 5. 非功能需求
 
 - **安全**:无远程部署,不配置 SSH Secrets;预测页仅做推理。
