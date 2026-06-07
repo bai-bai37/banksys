@@ -9,8 +9,13 @@ import streamlit as st
 from src.analysis.charts import category_counts, subscribe_rate_by_category
 from src.analysis.correlation import numeric_correlation
 from src.analysis.filters import apply_filters
+from src.analysis.subscribe_insights import (
+    numeric_subscribe_correlation,
+    numeric_summary_by_subscribe,
+    subscribe_counts,
+)
 from src.analysis.summary import compute_summary, numeric_describe
-from src.config import CATEGORICAL_COLUMNS, NUMERIC_COLUMNS
+from src.config import CATEGORICAL_COLUMNS, NUMERIC_COLUMNS, TARGET_COLUMN
 from src.data.loader import load_train_data
 
 
@@ -62,6 +67,16 @@ def render_analysis_page() -> None:
     filtered = apply_filters(df, filters)
     st.write(f"筛选后样本: **{len(filtered)}** 行")
 
+    insight_col1, insight_col2 = st.columns(2)
+    with insight_col1:
+        st.markdown("**认购标签分布**")
+        sub_counts = subscribe_counts(filtered)
+        st.bar_chart(sub_counts, x="subscribe", y="count")
+    with insight_col2:
+        st.markdown("**数值特征与认购相关性 (Top)**")
+        sub_corr = numeric_subscribe_correlation(filtered)
+        st.bar_chart(sub_corr.head(8), x="feature", y="correlation_with_subscribe")
+
     st.subheader("数值字段相关性")
     corr = numeric_correlation(filtered)
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -73,6 +88,32 @@ def render_analysis_page() -> None:
     fig.tight_layout()
     st.pyplot(fig)
     plt.close(fig)
+
+    st.subheader("数值特征按认购分组")
+    compare_field = st.selectbox(
+        "对比字段",
+        NUMERIC_COLUMNS,
+        index=NUMERIC_COLUMNS.index("duration"),
+        key="compare_numeric",
+    )
+    compare_col1, compare_col2 = st.columns(2)
+    with compare_col1:
+        fig_box, ax_box = plt.subplots(figsize=(6, 4))
+        groups = [
+            filtered.loc[filtered[TARGET_COLUMN] == label, compare_field].dropna()
+            for label in ["no", "yes"]
+        ]
+        ax_box.boxplot(groups, tick_labels=["no", "yes"])
+        ax_box.set_title(f"{compare_field} by subscribe")
+        ax_box.set_ylabel(compare_field)
+        fig_box.tight_layout()
+        st.pyplot(fig_box)
+        plt.close(fig_box)
+    with compare_col2:
+        st.dataframe(
+            numeric_summary_by_subscribe(filtered, compare_field),
+            use_container_width=True,
+        )
 
     st.subheader("可视化")
     viz_col1, viz_col2 = st.columns(2)
@@ -98,7 +139,11 @@ def render_analysis_page() -> None:
         key="rate_field",
     )
     rates = subscribe_rate_by_category(filtered, rate_field)
-    st.dataframe(rates, use_container_width=True)
+    rate_col1, rate_col2 = st.columns(2)
+    with rate_col1:
+        st.bar_chart(rates.head(12), x=rate_field, y="subscribe_yes_rate")
+    with rate_col2:
+        st.dataframe(rates, use_container_width=True)
 
     with st.expander("查看筛选后的数据预览"):
         st.dataframe(filtered.head(100), use_container_width=True)

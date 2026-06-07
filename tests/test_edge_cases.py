@@ -4,8 +4,9 @@ import pytest
 
 from src.analysis.charts import category_counts, subscribe_rate_by_category
 from src.analysis.summary import compute_summary, numeric_describe
+from src.model.pipeline_factory import build_pipeline
 from src.model.predict import PredictionError, validate_input
-from src.model.train import TrainingError, build_pipeline, load_metrics, prepare_features
+from src.model.train import TrainingError, load_metrics, prepare_features
 
 
 def test_compute_summary_empty_dataframe():
@@ -50,9 +51,9 @@ def test_validate_input_rejects_negative_duration(valid_customer_input):
         validate_input(payload)
 
 
-def test_build_pipeline_has_two_steps():
+def test_build_pipeline_has_three_steps():
     pipeline = build_pipeline()
-    assert len(pipeline.steps) == 2
+    assert len(pipeline.steps) == 3
 
 
 def test_prepare_features_missing_target_values():

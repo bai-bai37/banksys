@@ -7,56 +7,25 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
 
 from src.config import (
     ARTIFACTS_DIR,
-    CATEGORICAL_COLUMNS,
     FEATURE_COLUMNS,
     ID_COLUMN,
     METRICS_PATH,
     MODEL_PATH,
-    NUMERIC_COLUMNS,
     RANDOM_SEED,
     TARGET_COLUMN,
 )
 from src.data.loader import load_train_data
+from src.model.pipeline_factory import MODEL_NAME, build_pipeline
 from src.model.threshold import find_best_threshold
 
 
 class TrainingError(Exception):
     """Raised when model training fails."""
-
-
-def build_pipeline() -> Pipeline:
-    """Create sklearn pipeline with preprocessing and classifier."""
-    preprocessor = ColumnTransformer(
-        transformers=[
-            (
-                "cat",
-                OneHotEncoder(handle_unknown="ignore"),
-                CATEGORICAL_COLUMNS,
-            ),
-            ("num", "passthrough", NUMERIC_COLUMNS),
-        ]
-    )
-    classifier = RandomForestClassifier(
-        n_estimators=100,
-        random_state=RANDOM_SEED,
-        class_weight="balanced",
-        n_jobs=-1,
-    )
-    return Pipeline(
-        steps=[
-            ("preprocessor", preprocessor),
-            ("classifier", classifier),
-        ]
-    )
 
 
 def prepare_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
@@ -97,6 +66,7 @@ def train_and_save(
     predictions = (yes_proba >= threshold).astype(int)
 
     metrics = {
+        "model_name": MODEL_NAME,
         "accuracy": float(accuracy_score(y_test, predictions)),
         "f1_yes": float(f1_score(y_test, predictions, pos_label=1)),
         "f1_yes_default_threshold": float(

@@ -1,10 +1,20 @@
 """Pytest configuration."""
 
+import os
+
+# Avoid Windows OpenBLAS/threadpoolctl issues during SMOTE kNN fit.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("SKLEARN_ENABLE_THREADPOOLCTL", "0")
+
 from pathlib import Path
 
 import pytest
 
 TMP_ROOT = Path(__file__).resolve().parent.parent / ".pytest_tmp"
+
+TRAIN_SAMPLE_ROWS = 3000
 
 
 @pytest.fixture

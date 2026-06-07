@@ -15,6 +15,8 @@ from src.model.predict import (
 )
 from src.model.train import prepare_features, train_and_save
 
+TRAIN_SAMPLE_ROWS = 3000
+
 
 def test_validate_input_rejects_negative_age(valid_customer_input):
     payload = dict(valid_customer_input)
@@ -39,7 +41,7 @@ def test_prepare_features_shape():
 
 def test_train_and_save_creates_artifacts(work_dir):
     sample = work_dir / "sample.csv"
-    load_train_data().head(500).to_csv(sample, index=False)
+    load_train_data().head(TRAIN_SAMPLE_ROWS).to_csv(sample, index=False)
     model_path = work_dir / "model.joblib"
     metrics_path = work_dir / "metrics.json"
 
@@ -49,11 +51,12 @@ def test_train_and_save_creates_artifacts(work_dir):
     assert metrics["accuracy"] > 0.5
     assert metrics["f1_yes"] >= 0.0
     assert "decision_threshold" in metrics
+    assert metrics.get("model_name") == "hist_gradient_boosting_smote"
 
 
 def test_predict_subscribe_with_trained_model(work_dir, valid_customer_input):
     sample = work_dir / "sample.csv"
-    load_train_data().head(500).to_csv(sample, index=False)
+    load_train_data().head(TRAIN_SAMPLE_ROWS).to_csv(sample, index=False)
     model_path = work_dir / "model.joblib"
     metrics_path = work_dir / "metrics.json"
     train_and_save(sample, model_path=model_path, metrics_path=metrics_path)
@@ -95,7 +98,7 @@ def test_predict_subscribe_missing_model(work_dir):
 
 def test_load_model_returns_pipeline(work_dir):
     sample = work_dir / "sample.csv"
-    load_train_data().head(300).to_csv(sample, index=False)
+    load_train_data().head(TRAIN_SAMPLE_ROWS).to_csv(sample, index=False)
     model_path = work_dir / "model.joblib"
     metrics_path = work_dir / "metrics.json"
     train_and_save(sample, model_path=model_path, metrics_path=metrics_path)

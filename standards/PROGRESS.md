@@ -8,51 +8,47 @@
 
 ## 当前状态 (最后更新: 2026-06-07 · by AI)
 
-- **阶段**:`开发中 v0.2`(第⑤步 — PR 待 Review)
-- **上一步完成**:`feature/2-iteration-enhancements`:阈值调优、分析热力图/筛选、批量预测 + Streamlit 路径修复
-- **下一步 (TODO 第一条)**:`push PR → CI 绿 → 人工 Merge`
+- **阶段**:`开发中 v0.3`(第⑤步 — PR 待 Review)
+- **上一步完成**:SMOTE+HGB、分析页增强、批量预测进度/错误报告;pytest 41 passed
+- **下一步 (TODO 第一条)**:`PR → CI 绿 → 人工 Merge → 重新训练`
 - **阻塞项**:`无`
-- **远程仓库**:https://github.com/bai-bai37/banksys
-- **分支**:`feature/2-iteration-enhancements`(基于 fix/streamlit-import-path)
+- **分支**:`feature/3-model-smote-charts-batch`
 
 ---
 
-## 待办清单 (TODO,按优先级)
+## 待办清单
 
-### v0.1 ✓
+### v0.3(当前)
 
-- [x] 首轮功能 + CI 闭环
+- [x] HistGradientBoosting + SMOTE 训练流水线
+- [x] 分析页:认购分布、特征-认购相关、箱线图、认购率柱图
+- [x] 批量预测:进度条 + 错误行 CSV 下载
+- [ ] push PR → Merge
 
-### v0.2(当前)
+### 已完成
 
-- [x] fix: Streamlit `src` 模块路径
-- [x] 模型决策阈值调优(F1 提升)
-- [x] 分析页:job/marital/education 筛选 + 相关性热力图
-- [x] 预测页:批量 CSV 上传与下载
-- [x] pytest 33 passed, coverage 94%
-- [ ] push + PR → CI → 人工 Merge
-- [ ] 合并后重新 `python scripts/train_model.py` 生成本地 artifacts
+- [x] v0.1 CI 闭环
+- [x] v0.2 阈值调优 / 热力图 / 批量预测
 
 ---
 
-## 关键决策记录 (ADR)
+## ADR
 
 | 日期 | 决策 | 理由 |
 |---|---|---|
-| 2026-06-07 | 无 CD,仅本地 + CI | 用户无服务器 |
-| 2026-06-07 | 阈值搜索步长 0.05 | 简单可测,改善不平衡 F1 |
-| 2026-06-07 | `src/app.py` 启动前插入项目根到 sys.path | 修复 Streamlit ModuleNotFoundError |
+| 2026-06-07 | SMOTE + HistGradientBoosting 替代 RandomForest | 提升 F1;SMOTE 处理不平衡 |
+| 2026-06-07 | 依赖 `threadpoolctl>=3.5.0` | 修复 Windows Anaconda SMOTE 训练崩溃 |
 
 ---
 
-## 已知坑 (GOTCHAS)
+## GOTCHAS
 
-- Streamlit 运行 `src/app.py` 时需项目根在 sys.path(已在 app.py 修复)。
-- 升级训练逻辑后需重新运行 `python scripts/train_model.py` 更新 metrics 阈值。
+- Windows 训练 SMOTE 若报 OpenBLAS/threadpoolctl 错误: `pip install "threadpoolctl>=3.5.0"`。
+- 合并 v0.3 后需重新 `python scripts/train_model.py`(模型结构已变)。
 
 ---
 
-## 里程碑 (DONE)
+## 里程碑
 
-- [x] v0.1:PR #1 合并,CI 闭环
-- [x] v0.2:迭代功能开发完成,待 PR
+- [x] v0.2 PR #3 合并
+- [x] v0.3 功能开发完成,待 PR

@@ -176,6 +176,42 @@
 
 ---
 
+### US-9 SMOTE + HistGradientBoosting · 状态: Done (v0.3)
+
+作为 **数据科学开发者**,
+我想要 使用 SMOTE 过采样与 HistGradientBoosting 训练,
+以便 提升不平衡数据上的 F1。
+
+验收标准:
+- AC1: `metrics.json` 含 `model_name=hist_gradient_boosting_smote`。
+- AC2: 训练后 F1(阈值调优)不低于 v0.2 RandomForest 基线。
+
+---
+
+### US-10 分析页深度图表 · 状态: Done (v0.3)
+
+作为 **业务分析人员**,
+我想要 认购分布、特征-认购相关性、分组箱线图与认购率柱状图,
+以便 更全面理解数据。
+
+验收标准:
+- AC1: 数据分析页展示 subscribe 分布与数值特征-认购相关性 Top 图。
+- AC2: 可选数值字段按 subscribe 展示箱线图与分组统计。
+
+---
+
+### US-11 批量预测进度与错误报告 · 状态: Done (v0.3)
+
+作为 **营销人员**,
+我想要 批量预测显示进度,并将非法行单独列出可下载,
+以便 处理大规模 CSV 时掌握质量。
+
+验收标准:
+- AC1: 批量预测过程展示进度条(已处理 x/总数)。
+- AC2: 非法行生成错误报告 DataFrame,可下载 `prediction_errors.csv`。
+
+---
+
 ## 5. 非功能需求
 
 - **安全**:无远程部署,不配置 SSH Secrets;预测页仅做推理。
